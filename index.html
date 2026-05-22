@@ -1,0 +1,695 @@
+# neon-trails
+
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Neon Trails</title>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial, Helvetica, sans-serif;
+}
+
+body{
+    background:#050816;
+    overflow:hidden;
+    color:white;
+}
+
+body::before{
+    content:"";
+    position:absolute;
+    width:200%;
+    height:200%;
+    background:
+    radial-gradient(circle,#00ffff22 1px,transparent 1px);
+    background-size:40px 40px;
+    animation:bgMove 20s linear infinite;
+}
+
+@keyframes bgMove{
+    from{
+        transform:translate(0,0);
+    }
+    to{
+        transform:translate(-100px,-100px);
+    }
+}
+
+h1{
+    position:relative;
+    text-align:center;
+    padding:20px;
+    font-size:50px;
+    color:#00ffff;
+    text-shadow:
+    0 0 10px #00ffff,
+    0 0 25px #00ffff,
+    0 0 50px #00ffff;
+    z-index:2;
+}
+
+#container{
+    position:relative;
+    z-index:2;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    gap:25px;
+    height:88vh;
+}
+
+#board{
+    width:1200px;
+    height:850px;
+    background:#0f172a;
+    border-radius:35px;
+    border:4px solid #00ffff;
+    position:relative;
+    overflow:hidden;
+    box-shadow:
+    0 0 20px #00ffff,
+    inset 0 0 30px #00ffff22;
+}
+
+.path{
+    position:absolute;
+    height:8px;
+    background:#00ffff55;
+    border-radius:20px;
+}
+
+.house{
+    width:75px;
+    height:75px;
+    position:absolute;
+    border-radius:20px;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    text-align:center;
+    font-size:11px;
+    font-weight:bold;
+    transition:0.3s;
+    border:2px solid rgba(255,255,255,0.2);
+}
+
+.house:hover{
+    transform:scale(1.1);
+}
+
+.start{
+    background:#22c55e;
+    box-shadow:0 0 20px #22c55e;
+}
+
+.normal{
+    background:#1e293b;
+}
+
+.quiz{
+    background:#f59e0b;
+    box-shadow:0 0 18px #f59e0b;
+}
+
+.glitch{
+    background:#ef4444;
+    box-shadow:0 0 18px #ef4444;
+}
+
+.boost{
+    background:#3b82f6;
+    box-shadow:0 0 18px #3b82f6;
+}
+
+.portal{
+    background:#8b5cf6;
+    box-shadow:0 0 18px #8b5cf6;
+}
+
+.final{
+    background:#ec4899;
+    box-shadow:0 0 25px #ec4899;
+}
+
+.player{
+    width:24px;
+    height:24px;
+    border-radius:50%;
+    position:absolute;
+    z-index:999;
+    border:3px solid white;
+    transition:0.4s;
+}
+
+#side{
+    width:360px;
+    height:850px;
+    background:#0f172add;
+    border:3px solid #00ffff55;
+    border-radius:30px;
+    padding:25px;
+    backdrop-filter:blur(10px);
+}
+
+#dice{
+    width:150px;
+    height:150px;
+    margin:auto;
+    background:white;
+    border-radius:30px;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    color:black;
+    font-size:65px;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+#dice:hover{
+    transform:scale(1.06);
+}
+
+.roll{
+    animation:spin 1s;
+}
+
+@keyframes spin{
+    0%{transform:rotate(0deg);}
+    50%{transform:rotate(360deg) scale(1.3);}
+    100%{transform:rotate(720deg);}
+}
+
+button{
+    width:100%;
+    margin-top:20px;
+    padding:16px;
+    border:none;
+    border-radius:15px;
+    background:#00ffff;
+    color:black;
+    font-size:18px;
+    font-weight:bold;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+button:hover{
+    transform:scale(1.03);
+    background:white;
+}
+
+#turn{
+    margin-top:20px;
+    text-align:center;
+    font-size:24px;
+    color:#00ffff;
+}
+
+.playerInfo{
+    margin-top:10px;
+    background:#1e293b;
+    padding:12px;
+    border-radius:14px;
+    line-height:1.7;
+}
+
+#eventBox{
+    margin-top:20px;
+    min-height:250px;
+    background:#111827;
+    border-radius:20px;
+    padding:18px;
+    line-height:1.8;
+    overflow:auto;
+}
+
+.answerBtn{
+    width:100%;
+    margin-top:10px;
+    padding:12px;
+    border:none;
+    border-radius:12px;
+    background:#1e293b;
+    color:white;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+.answerBtn:hover{
+    background:#334155;
+}
+
+</style>
+</head>
+
+<body>
+
+<h1>⚡ NEON TRAILS ⚡</h1>
+
+<div id="container">
+
+<div id="board"></div>
+
+<div id="side">
+
+<div id="dice">🎲</div>
+
+<button onclick="rollDice()">ROLAR DADO</button>
+
+<div id="turn"></div>
+
+<div id="playersInfo"></div>
+
+<div id="eventBox">
+🌌 Bem-vindo ao Neon Trails.<br><br>
+Atravesse o mapa cyberpunk, passe pelos portais e chegue ao núcleo final.
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+const board = document.getElementById("board");
+const eventBox = document.getElementById("eventBox");
+
+const totalHouses = 90;
+
+const positions = [];
+
+const players = [
+
+{
+name:"Player 1",
+position:1,
+energy:100,
+color:"#00ffff"
+},
+
+{
+name:"Player 2",
+position:1,
+energy:100,
+color:"#ff4d6d"
+},
+
+{
+name:"Player 3",
+position:1,
+energy:100,
+color:"#22c55e"
+},
+
+{
+name:"Player 4",
+position:1,
+energy:100,
+color:"#facc15"
+}
+
+];
+
+let currentPlayer = 0;
+
+const quizHouses = [8,16,25,34,42,51,60,69,78,87];
+const glitchHouses = [12,21,31,45,58,73];
+const boostHouses = [5,14,27,38,49,63,80];
+const portalHouses = [18,40,66];
+
+const questions = [
+
+{
+q:"🎬 Qual diretor criou Interestelar?",
+options:["Christopher Nolan","Steven Spielberg","James Cameron","Ridley Scott"],
+correct:0
+},
+
+{
+q:"🧙 Qual é o patrono de Harry Potter?",
+options:["Cervo","Lobo","Fênix","Leão"],
+correct:0
+},
+
+{
+q:"🚀 Qual é o nome da nave de Han Solo?",
+options:["Falcon","Millennium Falcon","Nebula","Destroyer"],
+correct:1
+},
+
+{
+q:"🕷️ Qual ator interpretou o primeiro Homem-Aranha dos anos 2000?",
+options:["Andrew Garfield","Tom Holland","Tobey Maguire","Jake Gyllenhaal"],
+correct:2
+},
+
+{
+q:"🤖 Em Matrix, quem oferece as pílulas a Neo?",
+options:["Smith","Oracle","Morpheus","Architect"],
+correct:2
+}
+
+];
+
+function createBoard(){
+
+    let x = 40;
+    let y = 40;
+    let direction = 1;
+    let step = 88;
+    let count = 1;
+
+    while(count <= totalHouses){
+
+        for(let i=0;i<10 && count<=totalHouses;i++){
+
+            const house = document.createElement("div");
+
+            house.classList.add("house");
+
+            if(count == 1){
+
+                house.classList.add("start");
+                house.innerHTML = "🚀<br>START";
+
+            }
+
+            else if(count == totalHouses){
+
+                house.classList.add("final");
+                house.innerHTML = "💎<br>CORE";
+
+            }
+
+            else if(quizHouses.includes(count)){
+
+                house.classList.add("quiz");
+                house.innerHTML = "❓<br>QUIZ";
+
+            }
+
+            else if(glitchHouses.includes(count)){
+
+                house.classList.add("glitch");
+                house.innerHTML = "⚠️<br>GLITCH";
+
+            }
+
+            else if(boostHouses.includes(count)){
+
+                house.classList.add("boost");
+                house.innerHTML = "⚡<br>BOOST";
+
+            }
+
+            else if(portalHouses.includes(count)){
+
+                house.classList.add("portal");
+                house.innerHTML = "🌀<br>PORTAL";
+
+            }
+
+            else{
+
+                house.classList.add("normal");
+                house.innerHTML = count;
+
+            }
+
+            house.style.left = x+"px";
+            house.style.top = y+"px";
+
+            board.appendChild(house);
+
+            positions[count] = {
+                x:x,
+                y:y
+            };
+
+            x += step * direction;
+
+            count++;
+        }
+
+        x -= step * direction;
+        direction *= -1;
+        y += step;
+    }
+
+    createPlayers();
+
+    updateUI();
+}
+
+function createPlayers(){
+
+    players.forEach((p,index)=>{
+
+        const player = document.createElement("div");
+
+        player.classList.add("player");
+
+        player.style.background = p.color;
+
+        player.id = "player"+index;
+
+        board.appendChild(player);
+
+        movePlayer(index,1);
+
+    });
+
+}
+
+function movePlayer(index,pos){
+
+    const player = document.getElementById("player"+index);
+
+    player.style.left =
+    positions[pos].x + 25 + (index*6) + "px";
+
+    player.style.top =
+    positions[pos].y + 25 + (index*6) + "px";
+}
+
+function updateUI(){
+
+    document.getElementById("turn").innerHTML =
+    "🎮 Turno: "+players[currentPlayer].name;
+
+    let html = "";
+
+    players.forEach((p)=>{
+
+        html += `
+        <div class="playerInfo">
+        <span style="color:${p.color}">⬤</span>
+        ${p.name}<br>
+        📍 Casa: ${p.position}<br>
+        ⚡ Energia: ${p.energy}
+        </div>
+        `;
+    });
+
+    document.getElementById("playersInfo").innerHTML = html;
+}
+
+function rollDice(){
+
+    const dice = document.getElementById("dice");
+
+    dice.classList.add("roll");
+
+    setTimeout(()=>{
+        dice.classList.remove("roll");
+    },1000);
+
+    let value = Math.floor(Math.random()*6)+1;
+
+    dice.innerHTML = value;
+
+    const player = players[currentPlayer];
+
+    let target = player.position + value;
+
+    if(target > totalHouses){
+        target = totalHouses;
+    }
+
+    animateMove(currentPlayer,player.position,target);
+}
+
+function animateMove(index,start,end){
+
+    let step = start;
+
+    const interval = setInterval(()=>{
+
+        if(step < end){
+
+            step++;
+
+            players[index].position = step;
+
+            movePlayer(index,step);
+
+            updateUI();
+        }
+
+        else{
+
+            clearInterval(interval);
+
+            specialHouse(index);
+        }
+
+    },220);
+}
+
+function specialHouse(index){
+
+    const player = players[index];
+    const pos = player.position;
+
+    if(quizHouses.includes(pos)){
+
+        showQuestion();
+
+        return;
+    }
+
+    if(glitchHouses.includes(pos)){
+
+        player.energy -= 20;
+
+        player.position -= 3;
+
+        if(player.position < 1){
+            player.position = 1;
+        }
+
+        movePlayer(index,player.position);
+
+        eventBox.innerHTML =
+        `⚠️ GLITCH! ${player.name} perdeu energia e voltou 3 casas!`;
+    }
+
+    else if(boostHouses.includes(pos)){
+
+        player.energy += 25;
+
+        player.position += 2;
+
+        if(player.position > totalHouses){
+            player.position = totalHouses;
+        }
+
+        movePlayer(index,player.position);
+
+        eventBox.innerHTML =
+        `⚡ BOOST! ${player.name} avançou 2 casas!`;
+    }
+
+    else if(portalHouses.includes(pos)){
+
+        player.position += 8;
+
+        if(player.position > totalHouses){
+            player.position = totalHouses;
+        }
+
+        movePlayer(index,player.position);
+
+        eventBox.innerHTML =
+        `🌀 PORTAL ATIVADO! ${player.name} teleportou 8 casas!`;
+    }
+
+    else{
+
+        eventBox.innerHTML =
+        `🚀 ${player.name} avançou para a casa ${pos}`;
+    }
+
+    if(player.position >= totalHouses){
+
+        eventBox.innerHTML =
+        `<h2>🏆 ${player.name} venceu Neon Trails!</h2>`;
+
+        return;
+    }
+
+    nextTurn();
+
+    updateUI();
+}
+
+function showQuestion(){
+
+    const random =
+    questions[Math.floor(Math.random()*questions.length)];
+
+    let html = `<h3>${random.q}</h3>`;
+
+    random.options.forEach((option,index)=>{
+
+        html += `
+        <button class="answerBtn"
+        onclick="answerQuestion(${index},${random.correct})">
+        ${option}
+        </button>
+        `;
+    });
+
+    eventBox.innerHTML = html;
+}
+
+function answerQuestion(choice,correct){
+
+    const player = players[currentPlayer];
+
+    if(choice == correct){
+
+        player.energy += 15;
+
+        eventBox.innerHTML =
+        `✅ Resposta correta! +15 energia`;
+    }
+
+    else{
+
+        player.energy -= 10;
+
+        eventBox.innerHTML =
+        `❌ Resposta errada! -10 energia`;
+    }
+
+    updateUI();
+
+    nextTurn();
+}
+
+function nextTurn(){
+
+    currentPlayer++;
+
+    if(currentPlayer >= players.length){
+        currentPlayer = 0;
+    }
+
+    updateUI();
+}
+
+createBoard();
+
+</script>
+
+</body>
+</html>
